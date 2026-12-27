@@ -1,34 +1,31 @@
 import { useState } from 'react'
 import { Navigate } from 'react-router-dom'
-import { DatabaseZap, FlaskConical, Lock } from 'lucide-react'
-import { supabase, isConfigured } from '@/lib/supabase'
+import { DatabaseZap, Eye, EyeOff, FlaskConical, Lock } from 'lucide-react'
+import { isConfigured } from '@/lib/supabase'
 import { useAuth } from '@/lib/auth'
 import { Button, Field } from '@/components/ui'
 import { Logo } from '@/components/layout/Sidebar'
 import { enterDemo } from '@/lib/demo'
 
 export default function Login() {
-  const { session, loading, isDemo } = useAuth()
+  const { session, loading, isDemo, signIn, authError } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPass, setShowPass] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  // Depois do login, só avança quando a validação do proprietário terminar (evita o ecrã "preso")
   if (!loading && (session || isDemo)) return <Navigate to="/" replace />
+  const verifying = !!session && loading
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (busy || verifying) return
     setBusy(true); setError(null)
-    try {
-      const { error } = await supabase.auth.signInWithPassword({ email, password })
-      if (error) {
-        setError('Credenciais inválidas ou conta ainda não registada como proprietário. Use o modo demonstração para continuar.')
-      }
-    } catch {
-      setError('Não foi possível iniciar sessão. Tente novamente ou use o modo demonstração.')
-    } finally {
-      setBusy(false)
-    }
+    const r = await signIn(email, password)
+    if (!r.ok) setError(r.message)
+    setBusy(false)
   }
 
   return (
@@ -64,9 +61,16 @@ export default function Login() {
             <div className="space-y-4">
               <form onSubmit={submit} className="space-y-4">
                 <Field label="Email"><input className="input" type="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
-                <Field label="Palavra-passe"><input className="input" type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
-                {error && <p role="alert" className="text-xs text-red-300">{error}</p>}
-                <Button type="submit" loading={busy} className="w-full">Entrar</Button>
+                <Field label="Palavra-passe">
+                  <div className="relative">
+                    <input className="input pr-10" type={showPass ? 'text' : 'password'} required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+                    <button type="button" onClick={() => setShowPass((v) => !v)} aria-label={showPass ? 'Ocultar palavra-passe' : 'Mostrar palavra-passe'} className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-white/40 hover:text-snow">
+                      {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                </Field>
+                {(error || authError) && <p role="alert" className="rounded-lg border border-red-500/25 bg-red-500/10 p-3 text-xs leading-relaxed text-red-200">{error ?? authError}</p>}
+                <Button type="submit" loading={busy || verifying} className="w-full">{verifying ? 'A validar acesso…' : busy ? 'A entrar…' : 'Entrar'}</Button>
               </form>
 
               <div className="relative flex items-center gap-3">

@@ -39,7 +39,7 @@ export function Header({ onMenu, killSwitch, onKillChange, onNotifCount }: {
   const nav = useNavigate()
   const { admin, signOut } = useAuth()
   const toast = useToast()
-  const { theme, setTheme, floating, setFloating } = useUiPrefs()
+  const { theme, setTheme, floating, setFloating, sound, setSound } = useUiPrefs()
   const [themeOpen, setThemeOpen] = useState(false)
   const themeRef = useClickOutside(() => setThemeOpen(false))
   const [query, setQuery] = useState('')
@@ -211,6 +211,13 @@ export function Header({ onMenu, killSwitch, onKillChange, onNotifCount }: {
                 </div>
                 <span className="hidden lg:block"><Switch checked={floating} onChange={setFloating} label="Menu flutuante" /></span>
                 <span className="text-[10px] text-white/30 lg:hidden">só em ecrãs grandes</span>
+              </div>
+              <div className="mt-3 flex items-center justify-between gap-3 border-t border-white/[0.06] pt-3">
+                <div>
+                  <p className="text-[13px] font-medium">Efeitos sonoros</p>
+                  <p className="text-[11px] text-white/40">Cliques e transições de página</p>
+                </div>
+                <Switch checked={sound} onChange={setSound} label="Efeitos sonoros" />
               </div>
             </div>
           )}

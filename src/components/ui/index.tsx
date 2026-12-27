@@ -1,6 +1,7 @@
-import { useEffect, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { X, Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { playClose, playOpen } from '@/lib/sfx'
 
 /* ---------- Button ---------- */
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -91,6 +92,12 @@ export function EmptyState({ icon, title, description, action }: { icon: ReactNo
 export function Modal({ open, onClose, title, children, footer, wide }: {
   open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; wide?: boolean
 }) {
+  // Som ao abrir e ao fechar (não toca na primeira renderização)
+  const wasOpen = useRef(open)
+  useEffect(() => {
+    if (open !== wasOpen.current) (open ? playOpen : playClose)()
+    wasOpen.current = open
+  }, [open])
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()

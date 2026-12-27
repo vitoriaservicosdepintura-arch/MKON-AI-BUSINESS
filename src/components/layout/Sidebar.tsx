@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react'
 import { NavLink } from 'react-router-dom'
-import { GripVertical, PanelLeftClose, PanelLeftOpen, PictureInPicture2, X } from 'lucide-react'
+import { GripVertical, PanelLeftClose, PanelLeftOpen, PictureInPicture2, Volume2, VolumeX, X } from 'lucide-react'
 import { NAV } from '@/lib/nav'
 import { cn } from '@/lib/utils'
 import { useUiPrefs } from '@/lib/ui-prefs'
-import { playNavigate } from '@/lib/sfx'
 import { SwitchTrack } from '@/components/ui'
 
 type Props = {
@@ -47,7 +46,7 @@ export function Logo({ small }: { small?: boolean }) {
 }
 
 export function Sidebar({ collapsed, onToggle, mobileOpen, onCloseMobile, badges }: Props) {
-  const { floating, setFloating } = useUiPrefs()
+  const { floating, setFloating, sound, setSound } = useUiPrefs()
   const asideRef = useRef<HTMLElement>(null)
   const drag = useRef<{ dx: number; dy: number } | null>(null)
   const [pos, setPos] = useState(readPos)
@@ -134,7 +133,7 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onCloseMobile, badges
                 key={to}
                 to={to}
                 end={to === '/'}
-                onClick={() => { playNavigate(); onCloseMobile?.() }}
+                onClick={() => onCloseMobile?.()}
                 className={({ isActive }) =>
                   cn(
                     'group relative flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors',
@@ -170,6 +169,28 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onCloseMobile, badges
         </nav>
 
         <div className="hidden shrink-0 space-y-0.5 border-t border-white/[0.06] p-2.5 lg:block">
+          {/* Ligar / desligar efeitos sonoros */}
+          <button
+            role="switch"
+            aria-checked={sound}
+            aria-label="Efeitos sonoros"
+            onClick={() => setSound(!sound)}
+            title="Efeitos sonoros"
+            className={cn(
+              'group relative flex w-full items-center gap-3 rounded-lg px-3 py-2 text-[13px] transition hover:bg-white/[0.05]',
+              sound ? 'text-brand-soft' : 'text-white/45 hover:text-snow',
+            )}
+          >
+            {sound ? <Volume2 className="h-[18px] w-[18px] shrink-0" /> : <VolumeX className="h-[18px] w-[18px] shrink-0" />}
+            {!collapsed && <span className="flex-1 whitespace-nowrap text-left">Efeitos sonoros</span>}
+            {!collapsed && <SwitchTrack checked={sound} />}
+            {collapsed && (
+              <span className="pointer-events-none absolute left-full ml-3 whitespace-nowrap rounded-md border border-white/10 bg-graphite px-2 py-1 text-xs text-snow opacity-0 shadow-xl transition-opacity group-hover:opacity-100">
+                Efeitos sonoros: {sound ? 'ligados' : 'desligados'}
+              </span>
+            )}
+          </button>
+
           {/* Ativar / desativar menu flutuante */}
           <button
             role="switch"

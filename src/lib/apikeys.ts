@@ -92,8 +92,8 @@ function parseProviderFromKey(value: string): ApiKeyProvider | null {
     if (!trimmed) return null
     if (trimmed.startsWith('gsk_')) return 'groq'
     if (trimmed.startsWith('AIza')) return 'gemini'
-    if (trimmed.startsWith('sk-')) return 'openai'
     if (trimmed.startsWith('sk-ant-')) return 'anthropic'
+    if (trimmed.startsWith('sk-')) return 'openai'
     return 'universal'
 }
 
@@ -103,8 +103,8 @@ export function detectProviderFromKey(value: string): { provider: string; label:
     
     if (trimmed.startsWith('gsk_')) return { provider: 'groq', label: 'Groq' }
     if (trimmed.startsWith('AIza')) return { provider: 'gemini', label: 'Google Gemini' }
-    if (trimmed.startsWith('sk-')) return { provider: 'openai', label: 'OpenAI' }
     if (trimmed.startsWith('sk-ant-')) return { provider: 'anthropic', label: 'Anthropic Claude' }
+    if (trimmed.startsWith('sk-')) return { provider: 'openai', label: 'OpenAI' }
     if (trimmed.startsWith('freellmapi-')) return { provider: 'freellmapi', label: 'FreeLLMAPI' }
     if (trimmed.startsWith('hf_')) return { provider: 'huggingface', label: 'Hugging Face' }
     if (trimmed.startsWith('org-')) return { provider: 'openai', label: 'OpenAI (Organização)' }

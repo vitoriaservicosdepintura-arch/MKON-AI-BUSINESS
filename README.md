@@ -58,7 +58,7 @@ Todos os módulos de IA (MKON Bot, agentes, prospeção) passam por **um só ser
 **Opção 1 - Variável de ambiente (recomendado para desenvolvimento):**
 Adicione ao `.env`:
 ```bash
-VITE_FREELLM_API_KEY=freellmapi-405ef1d91f71c7fa437627b2f0baf43281dd57a070fe0bec
+VITE_FREELLM_API_KEY=freellmapi-xxxxxxxxxxxxxxxx   # a sua chave (nunca a publique)
 ```
 A chave será carregada automaticamente no primeiro acesso.
 
@@ -100,3 +100,14 @@ src/pages/             Login, Dashboard, Crm, Admin, ModulePending
 - Os produtos iniciais têm preço 0 € — defina os seus preços.
 - A taxa de imposto estimada (23 %) é apenas indicativa; valide com o seu contabilista.
 - Tarefas de IA falhadas usam o estado `cancelada` do enum `task_status`.
+
+---
+
+## Login, efeitos sonoros e menu flutuante
+
+- **Login** (`src/lib/auth.tsx`): todos os pedidos têm tempo-limite e o erro real aparece em português (palavra-passe errada, email por confirmar, limite de tentativas, projeto em pausa/sem rede). Nunca fica preso em "a carregar".
+- **Primeiro acesso**: se a conta existe em Authentication mas não em `administrators`, o primeiro utilizador torna-se proprietário automaticamente — execute **`supabase/migrations/0011_claim_owner.sql`** uma vez no SQL Editor. O ecrã "Acesso não autorizado" tem o botão *Tentar novamente*.
+- **Efeitos sonoros** (`src/lib/sfx.ts`, `src/components/SoundEffects.tsx`): sintetizados no browser, sem ficheiros. Cliques, mudança de página, janelas, avisos de sucesso/erro. Interruptor em *Aparência* (cabeçalho) e no menu lateral; fica guardado. `data-sound="off"` silencia um elemento.
+- **Menu flutuante**: interruptor em *Aparência* e no menu lateral.
+
+> **Chaves**: nunca escreva chaves de API no README, no código nem em `VITE_*` num site público — tudo o que começa por `VITE_` fica visível no JavaScript publicado. A IA corre no servidor (`mkon-agent`): configure `LLM_BASE_URL`, `LLM_API_KEY` e `LLM_MODEL` como *secrets* das Edge Functions do Supabase. Um FreeLLMAPI em `localhost` **não é acessível** a partir das Edge Functions: tem de estar publicado com HTTPS.
