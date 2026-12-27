@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { setSfxEnabled } from './sfx'
 
 /** Preferências de interface do proprietário, guardadas só neste browser. */
 
@@ -35,6 +36,7 @@ function tip(bg: string, border: string, cursor: string): ChartTheme['tip'] {
 
 const THEME_KEY = 'mkon.theme'
 const FLOAT_KEY = 'mkon.sidebar.floating'
+const SOUND_KEY = 'mkon.ui.sound'
 
 function readTheme(): ThemeId {
   try {
@@ -49,6 +51,8 @@ type Ctx = {
   setTheme: (t: ThemeId) => void
   floating: boolean
   setFloating: (v: boolean) => void
+  sound: boolean
+  setSound: (v: boolean) => void
   chart: ChartTheme
 }
 
@@ -59,6 +63,16 @@ export function UiPrefsProvider({ children }: { children: ReactNode }) {
   const [floating, setFloatingState] = useState<boolean>(() => {
     try { return localStorage.getItem(FLOAT_KEY) === '1' } catch { return false }
   })
+
+  // Efeitos sonoros: ligados por omissão; a preferência fica guardada neste browser
+  const [sound, setSoundState] = useState<boolean>(() => {
+    try { return localStorage.getItem(SOUND_KEY) !== '0' } catch { return true }
+  })
+  useEffect(() => { setSfxEnabled(sound) }, [sound])
+  const setSound = useCallback((v: boolean) => {
+    setSoundState(v)
+    try { localStorage.setItem(SOUND_KEY, v ? '1' : '0') } catch { /* ignore */ }
+  }, [])
 
   useEffect(() => { document.documentElement.setAttribute('data-theme', theme) }, [theme])
 
@@ -71,7 +85,7 @@ export function UiPrefsProvider({ children }: { children: ReactNode }) {
     try { localStorage.setItem(FLOAT_KEY, v ? '1' : '0') } catch { /* ignore */ }
   }, [])
 
-  const value = useMemo(() => ({ theme, setTheme, floating, setFloating, chart: CHART[theme] }), [theme, setTheme, floating, setFloating])
+  const value = useMemo(() => ({ theme, setTheme, floating, setFloating, sound, setSound, chart: CHART[theme] }), [theme, setTheme, floating, setFloating, sound, setSound])
   return <UiPrefs.Provider value={value}>{children}</UiPrefs.Provider>
 }
 

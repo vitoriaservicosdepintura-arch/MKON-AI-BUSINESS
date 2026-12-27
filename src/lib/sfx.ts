@@ -13,6 +13,17 @@ export function setSfxEnabled(value: boolean) {
     }
 }
 
+export const isSfxEnabled = () => enabled
+
+/** Evita rajadas: o mesmo som não repete em menos de 35 ms (cliques duplos, pointerdown + click). */
+const lastPlayed = new Map<string, number>()
+function throttled(name: string): boolean {
+    const now = performance.now()
+    if (now - (lastPlayed.get(name) ?? -1e9) < 35) return true
+    lastPlayed.set(name, now)
+    return false
+}
+
 function audioContext(): AudioContext | null {
     if (typeof window === 'undefined') return null
     const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
@@ -42,14 +53,14 @@ function tone(freq: number, delay: number, duration: number, type: OscillatorTyp
 
 /** Clique curto de botão/ligação. */
 export function playClick() {
-    if (!enabled) return
+    if (!enabled || throttled('click')) return
     tone(1180, 0, 0.055, 'triangle', 0.035)
     tone(1760, 0.015, 0.05, 'sine', 0.02)
 }
 
 /** Transição entre páginas (varredura descendente suave). */
 export function playNavigate() {
-    if (!enabled) return
+    if (!enabled || throttled('nav')) return
     const ac = audioContext()
     if (!ac) return
     const start = ac.currentTime
@@ -79,4 +90,37 @@ export function playBotClose() {
     if (!enabled) return
     tone(990, 0, 0.1, 'sine', 0.03)
     tone(620, 0.08, 0.16, 'sine', 0.03)
+}
+
+/** Interruptor ligado (sobe) / desligado (desce). */
+export function playToggle(on: boolean) {
+    if (!enabled || throttled('toggle')) return
+    if (on) { tone(740, 0, 0.07, 'triangle', 0.035); tone(1110, 0.06, 0.09, 'sine', 0.03) }
+    else { tone(1110, 0, 0.07, 'triangle', 0.03); tone(740, 0.06, 0.09, 'sine', 0.025) }
+}
+
+/** Operação concluída com sucesso. */
+export function playSuccess() {
+    if (!enabled || throttled('success')) return
+    tone(784, 0, 0.1, 'sine', 0.04)
+    tone(1175, 0.09, 0.18, 'sine', 0.035)
+}
+
+/** Erro ou aviso. */
+export function playError() {
+    if (!enabled || throttled('error')) return
+    tone(300, 0, 0.14, 'sawtooth', 0.025)
+    tone(220, 0.1, 0.2, 'sawtooth', 0.022)
+}
+
+/** Abrir / fechar janela (modal). */
+export function playOpen() {
+    if (!enabled || throttled('open')) return
+    tone(520, 0, 0.07, 'sine', 0.03)
+    tone(780, 0.05, 0.1, 'sine', 0.03)
+}
+export function playClose() {
+    if (!enabled || throttled('close')) return
+    tone(780, 0, 0.06, 'sine', 0.025)
+    tone(520, 0.05, 0.1, 'sine', 0.025)
 }

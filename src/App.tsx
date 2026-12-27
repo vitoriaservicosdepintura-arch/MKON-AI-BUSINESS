@@ -34,6 +34,7 @@ import LojaGifsConfiguracoes from '@/pages/loja-gifs/Configuracoes'
 import LojaGifsGabaritos from '@/pages/loja-gifs/Gabaritos'
 import { activateApiKeyFromUrl } from '@/lib/apikeys'
 import { UiPrefsProvider } from '@/lib/ui-prefs'
+import { SoundEffects } from '@/components/SoundEffects'
 import PublicSite from '@/pages/PublicSite'
 import PublicTour from '@/pages/PublicTour'
 import WebsiteEditor from '@/pages/WebsiteEditor'
@@ -72,7 +73,7 @@ function UrlKeyActivator() {
 }
 
 function Protected() {
-  const { session, admin, loading, signOut, isDemo } = useAuth()
+  const { session, admin, loading, signOut, isDemo, authError, retryAdmin } = useAuth()
   if (loading) return <div className="p-8"><Skeleton className="h-8 w-48" /></div>
   if (!isDemo && !session) return <Navigate to="/login" replace />
   if (!admin) {
@@ -80,15 +81,22 @@ function Protected() {
       <div className="flex min-h-full flex-col items-center justify-center gap-3 p-6 text-center">
         <p className="text-sm font-medium">Acesso não autorizado.</p>
         <p className="max-w-md text-xs leading-relaxed text-white/45">
-          {session
-            ? 'A sua conta está autenticada, mas ainda não está registada como proprietário no sistema. Execute o script de correção em Supabase e depois volte a iniciar sessão.'
-            : 'Este sistema é privado e exclusivo do proprietário.'}
+          {authError
+            ? authError
+            : session
+              ? 'A sua conta está autenticada, mas ainda não está registada como proprietário no sistema.'
+              : 'Este sistema é privado e exclusivo do proprietário.'}
         </p>
-        <p className="max-w-lg rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-[11px] leading-relaxed text-amber-100/90">
-          SQL no Supabase: <span className="font-mono text-[10px]">INSERT INTO administrators (id, full_name, email, role) SELECT u.id, COALESCE(u.raw_user_meta_data-&gt;'full_name', SPLIT_PART(u.email, '@', 1)), u.email, 'owner' FROM auth.users u WHERE u.email = 'SEU_EMAIL@DOMINIO.com' ON CONFLICT (id) DO NOTHING;</span>
-        </p>
+        {session && !authError && (
+          <p className="max-w-lg rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-[11px] leading-relaxed text-amber-100/90">
+            Execute <span className="font-mono text-[10px]">supabase/migrations/0011_claim_owner.sql</span> no SQL Editor do Supabase (uma vez) e clique em "Tentar novamente". Alternativa: <span className="font-mono text-[10px]">supabase/fix_admin.sql</span>.
+          </p>
+        )}
         {session && (
-          <button onClick={() => signOut()} className="text-xs text-brand-soft hover:underline">Terminar sessão</button>
+          <div className="flex items-center gap-4">
+            <button onClick={retryAdmin} className="rounded-lg bg-brand px-3 py-1.5 text-xs font-medium text-ink hover:bg-brand-soft">Tentar novamente</button>
+            <button onClick={() => signOut()} className="text-xs text-brand-soft hover:underline">Terminar sessão</button>
+          </div>
         )}
       </div>
     )
@@ -103,6 +111,7 @@ export default function App() {
       <UrlKeyActivator />
       <AuthProvider>
         <BrowserRouter>
+          <SoundEffects />
           <Routes>
             <Route path="/login" element={<Login />} />
             <Route path="/r/:slug" element={<NfcPublic />} />

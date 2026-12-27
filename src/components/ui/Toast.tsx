@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react'
 import { CheckCircle2, AlertTriangle, Info } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { playError, playSuccess } from '@/lib/sfx'
 
 type Tone = 'success' | 'error' | 'info' | 'warning'
 type Toast = { id: number; tone: Tone; message: string }
@@ -12,6 +13,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<Toast[]>([])
   const push = useCallback((tone: Tone, message: string) => {
     const id = Date.now() + Math.random()
+    if (tone === 'success') playSuccess()
+    else if (tone === 'error' || tone === 'warning') playError()
     setItems((s) => [...s, { id, tone, message }])
     setTimeout(() => setItems((s) => s.filter((t) => t.id !== id)), 4500)
   }, [])
